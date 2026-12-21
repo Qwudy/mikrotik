@@ -36,7 +36,7 @@ mikrotik-nac/
 
 1. Скачать проект и перейти в папку:
 ```bash
-git clone https://github.com
+git clone https://github.com/Qwudy/mikrotik
 cd mikrotik
 ```
 
