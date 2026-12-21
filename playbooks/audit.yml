@@ -1,0 +1,30 @@
+---
+- name: Аудит конфигураций и поиск расхождений
+  hosts: mikrotik
+  gather_facts: no
+  tasks:
+    - name: Получение текущего имени устройства
+      community.routeros.command:
+        commands:
+          - :put [/system identity get name]
+      register: actual_identity
+
+    - name: Получение текущих DNS-серверов
+      community.routeros.command:
+        commands:
+          - :put [/ip dns get servers]
+      register: actual_dns
+
+    - name: Получение текущих NTP-серверов
+      community.routeros.command:
+        commands:
+          - :put [/system ntp client get servers]
+      register: actual_ntp
+
+    - name: Формирование отчёта сравнения эталона и факта
+      ansible.builtin.debug:
+        msg:
+          - "Устройство: {{ inventory_hostname }} ({{ ansible_host }})"
+          - "Параметр: Identity | Эталон: {{ device_identity }} | Факт: {{ actual_identity.stdout[0] | trim }} | Статус: {{ 'OK' if device_identity == (actual_identity.stdout[0] | trim) else 'РАСХОЖДЕНИЕ' }}"
+          - "Параметр: DNS      | Эталон: {{ dns_servers }} | Факт: {{ actual_dns.stdout[0] | trim }} | Статус: {{ 'OK' if dns_servers == (actual_dns.stdout[0] | trim) else 'РАСХОЖДЕНИЕ' }}"
+          - "Параметр: NTP      | Эталон: {{ ntp_servers }} | Факт: {{ actual_ntp.stdout[0] | trim }} | Статус: {{ 'OK' if ntp_servers == (actual_ntp.stdout[0] | trim) else 'РАСХОЖДЕНИЕ' }}"

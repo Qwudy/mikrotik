@@ -1,0 +1,19 @@
+---
+- name: Применение эталонной конфигурации на MikroTik CHR
+  hosts: mikrotik
+  gather_facts: no
+  tasks:
+    - name: Настройка имени устройства (System Identity)
+      community.routeros.command:
+        commands:
+          - /system identity set name={{ device_identity }}
+
+    - name: Настройка DNS-серверов
+      community.routeros.command:
+        commands:
+          - /ip dns set servers={{ dns_servers }} allow-remote-requests=yes
+
+    - name: Настройка NTP-клиента
+      community.routeros.command:
+        commands:
+          - /system ntp client set enabled={{ ntp_enabled }} servers={{ ntp_servers }}

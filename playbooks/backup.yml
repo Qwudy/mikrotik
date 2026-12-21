@@ -1,0 +1,18 @@
+---
+- name: Резервное копирование конфигураций MikroTik CHR
+  hosts: mikrotik
+  gather_facts: no
+  vars:
+    backup_date: "{{ lookup('pipe', 'date +%Y-%m-%d_%H-%M') }}"
+  tasks:
+    - name: Экспорт конфигурации в формате RSC
+      community.routeros.command:
+        commands:
+          - /export show-sensitive
+      register: config_export
+
+    - name: Сохранение файла резервной копии на управляющий узел
+      ansible.builtin.copy:
+        content: "{{ config_export.stdout[0] }}"
+        dest: "../backups/{{ inventory_hostname }}_{{ backup_date }}.rsc"
+      delegate_to: localhost
